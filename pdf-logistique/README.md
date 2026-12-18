@@ -12,10 +12,11 @@ bouton « Remplir le site » → navigateur headless (Playwright) → statut et 
 
 ### Prérequis
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (pour la base de données)
 - [Git](https://git-scm.com/)
 
-L'extraction des PDF est **locale et gratuite** (lecture directe du texte du PDF, aucune API).
+C'est tout : **pas de Docker, pas de serveur de base de données, pas de clé API**.
+L'extraction des PDF est locale et gratuite (lecture directe du texte du PDF), et la base de
+données est un simple fichier SQLite créé automatiquement (`data/degroupage.db`).
 Une clé API Mistral n'est utile que pour les PDF scannés sans texte (repli OCR optionnel) :
 https://console.mistral.ai/api-keys
 
@@ -49,14 +50,12 @@ LOGI_SITE_PASSWORD=votre-mot-de-passe
 
 ### 4. Lancer
 
-Démarrer Docker Desktop, puis :
-
 ```bash
 mistral dev
 ```
 
-Ouvrir **http://localhost:3001** dans le navigateur. La base de données PostgreSQL démarre
-automatiquement dans Docker au premier lancement.
+Ouvrir **http://localhost:3001** dans le navigateur. La base SQLite et ses tables sont créées
+automatiquement au premier lancement.
 
 ### 5. Utiliser
 

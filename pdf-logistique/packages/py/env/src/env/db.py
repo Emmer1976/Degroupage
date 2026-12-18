@@ -1,9 +1,17 @@
 from typing import Self
+from pathlib import Path
 from urllib.parse import quote
 
 from pydantic import Field, model_validator
 
 from env._base import BaseEnv
+
+
+def _repo_root() -> Path:
+    for parent in Path(__file__).resolve().parents:
+        if (parent / "package.json").is_file() and (parent / "pyproject.toml").is_file():
+            return parent
+    return Path.cwd()
 
 
 def _to_async_url(url: str) -> str:
@@ -17,7 +25,9 @@ def _to_async_url(url: str) -> str:
 
 
 class Env(BaseEnv):
-    database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/postgres"
+    # Empty means the local SQLite fallback (see ``async_database_url``); a deployment injects
+    # POSTGRES_* and never sees the fallback.
+    database_url: str = ""
     postgres_host: str = ""
     postgres_port: int = 5432
     postgres_user: str = "postgres"
@@ -54,6 +64,10 @@ class Env(BaseEnv):
 
     @property
     def async_database_url(self) -> str:
+        if not self.database_url:
+            # Local SQLite fallback: a file at the repo root, no server and no Docker. A deployment
+            # never sees it: it injects POSTGRES_*, which the validator above turns into a URL.
+            return f"sqlite+aiosqlite:///{_repo_root() / 'data' / 'degroupage.db'}"
         return _to_async_url(self.database_url)
 
 

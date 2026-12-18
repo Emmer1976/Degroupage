@@ -5,6 +5,7 @@ The engine is created lazily so importing this module never opens a connection
 """
 
 import asyncio
+from pathlib import Path
 from typing import Any
 
 from env.db import env
@@ -39,8 +40,12 @@ def create_engine(url: str | URL, **options: Any) -> AsyncEngine:
 def get_engine() -> AsyncEngine:
     global _engine
     if _engine is None:
+        url = env.async_database_url
+        if url.startswith("sqlite"):
+            # The SQLite fallback's file lives in a directory that may not exist yet.
+            Path(url.split("///", 1)[1]).parent.mkdir(parents=True, exist_ok=True)
         _engine = create_engine(
-            env.async_database_url,
+            url,
             echo=env.db_echo,
             pool_size=env.db_pool_size,
             max_overflow=env.db_max_overflow,
