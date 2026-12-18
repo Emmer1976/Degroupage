@@ -12,31 +12,58 @@ bouton « Remplir le site » → navigateur headless (Playwright) → statut et 
 
 ### Prérequis
 
-- [Git](https://git-scm.com/)
+- Rien d'autre. **Pas de Docker, pas de serveur de base de données, pas de clé API, pas de droits
+  administrateur.** Tout s'installe dans votre profil utilisateur.
+- L'extraction des PDF est locale et gratuite (lecture directe du texte du PDF), et la base de
+  données est un simple fichier SQLite créé automatiquement (`data/degroupage.db`).
+- Une clé API Mistral n'est utile que pour les PDF scannés sans texte (repli OCR optionnel) :
+  https://console.mistral.ai/api-keys
 
-C'est tout : **pas de Docker, pas de serveur de base de données, pas de clé API**.
-L'extraction des PDF est locale et gratuite (lecture directe du texte du PDF), et la base de
-données est un simple fichier SQLite créé automatiquement (`data/degroupage.db`).
-Une clé API Mistral n'est utile que pour les PDF scannés sans texte (repli OCR optionnel) :
-https://console.mistral.ai/api-keys
+### 1. Récupérer le code
 
-### 1. Installer le CLI Mistral
+**Windows (le plus simple)** : sur la page du dépôt GitHub, bouton vert **Code** →
+**Download ZIP** → clic droit sur le ZIP → *Extraire tout* → ouvrez le dossier extrait, puis le
+dossier `pdf-logistique` qu'il contient.
 
-```bash
-curl -fsSL https://mistral.ai/cli/install.sh | bash
-```
-
-Vérifier : `mistral --version`.
-
-### 2. Cloner le dépôt et installer les dépendances
+Ou avec Git, dans Git Bash :
 
 ```bash
 git clone https://github.com/Emmer1976/Degroupage.git
 cd Degroupage/pdf-logistique
+```
+
+### 2. Windows : installation et lancement par scripts
+
+Ouvrez **PowerShell** (touche Windows → tapez `powershell` → Entrée), puis placez-vous dans le
+dossier `pdf-logistique` (adaptez le chemin, ou tapez `cd ` dans PowerShell et glissez-déposez le
+dossier dans la fenêtre) :
+
+```powershell
+cd C:\Users\vous\Telechargements\Degroupage-main\pdf-logistique
+powershell -ExecutionPolicy Bypass -File .\install-windows.ps1
+```
+
+L'installeur télécharge Python, les dépendances et Chromium (quelques minutes, une seule fois).
+Ensuite, remplissez le fichier `.env` (voir plus bas), puis :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-windows.ps1
+```
+
+Deux fenêtres s'ouvrent : celle de l'API (laissez-la ouverte) et celle de l'interface. Quand
+l'interface affiche `Local: http://localhost:3001`, ouvrez **http://localhost:3001** dans votre
+navigateur. Pour arrêter : Ctrl+C dans les deux fenêtres PowerShell.
+
+### 3. Mac / Linux : CLI Mistral
+
+```bash
+curl -fsSL https://mistral.ai/cli/install.sh | bash
 bash tools/install.sh
 ```
 
-### 3. Configurer `.env`
+Puis lancement avec `mistral dev` (Docker n'est pas nécessaire : la base est SQLite).
+
+### 4. Configurer `.env`
 
 Ouvrir le fichier `.env` à la racine de `pdf-logistique` et remplir :
 
@@ -48,7 +75,7 @@ LOGI_SITE_PASSWORD=votre-mot-de-passe
 
 `MISTRAL_API_KEY` peut rester vide : seule l'extraction de PDF scannés (rare) l'utilise.
 
-### 4. Lancer
+### 5. Lancer (Mac / Linux)
 
 ```bash
 mistral dev
@@ -57,7 +84,7 @@ mistral dev
 Ouvrir **http://localhost:3001** dans le navigateur. La base SQLite et ses tables sont créées
 automatiquement au premier lancement.
 
-### 5. Utiliser
+### 6. Utiliser
 
 1. Déposez le PDF (bon à délivrer) — l'extraction affiche une ligne par dossier.
 2. Vérifiez et corrigez les colonnes (la **référence marchandise** du site n'est pas dans le PDF :
