@@ -14,8 +14,10 @@ bouton « Remplir le site » → navigateur headless (Playwright) → statut et 
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (pour la base de données)
 - [Git](https://git-scm.com/)
-- Une **clé API Mistral** avec un peu de crédit (pour l'extraction OCR) :
-  https://console.mistral.ai/api-keys
+
+L'extraction des PDF est **locale et gratuite** (lecture directe du texte du PDF, aucune API).
+Une clé API Mistral n'est utile que pour les PDF scannés sans texte (repli OCR optionnel) :
+https://console.mistral.ai/api-keys
 
 ### 1. Installer le CLI Mistral
 
@@ -38,11 +40,12 @@ bash tools/install.sh
 Ouvrir le fichier `.env` à la racine de `pdf-logistique` et remplir :
 
 ```
-MISTRAL_API_KEY=...            # votre clé API Mistral
 LOGI_SITE_URL=https://logistics.sogetone.com
 LOGI_SITE_LOGIN=votre-login-du-site
 LOGI_SITE_PASSWORD=votre-mot-de-passe
 ```
+
+`MISTRAL_API_KEY` peut rester vide : seule l'extraction de PDF scannés (rare) l'utilise.
 
 ### 4. Lancer
 
