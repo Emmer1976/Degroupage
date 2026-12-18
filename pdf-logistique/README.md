@@ -1,0 +1,78 @@
+# pdf-logistique — Dégroupage
+
+Application qui lit un **bon à délivrer** (PDF de liste de dégroupage) et remplit automatiquement
+le site de logistique Soget One : pour chaque ligne du PDF (un dossier), elle crée dans le dossier
+de dépotage un **document d'annonce** (House bill of lading) avec sa **marchandise**
+(référence, code conditionnement, quantité/colis, poids brut, marques, description), puis la valide.
+
+Parcours : dépôt du PDF → extraction (OCR Mistral) → tableau de vérification modifiable →
+bouton « Remplir le site » → navigateur headless (Playwright) → statut et capture d'écran par ligne.
+
+## Fonctionner en local (sans déploiement)
+
+### Prérequis
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (pour la base de données)
+- [Git](https://git-scm.com/)
+- Une **clé API Mistral** avec un peu de crédit (pour l'extraction OCR) :
+  https://console.mistral.ai/api-keys
+
+### 1. Installer le CLI Mistral
+
+```bash
+curl -fsSL https://mistral.ai/cli/install.sh | bash
+```
+
+Vérifier : `mistral --version`.
+
+### 2. Cloner le dépôt et installer les dépendances
+
+```bash
+git clone https://github.com/Emmer1976/Degroupage.git
+cd Degroupage/pdf-logistique
+bash tools/install.sh
+```
+
+### 3. Configurer `.env`
+
+Ouvrir le fichier `.env` à la racine de `pdf-logistique` et remplir :
+
+```
+MISTRAL_API_KEY=...            # votre clé API Mistral
+LOGI_SITE_URL=https://logistics.sogetone.com
+LOGI_SITE_LOGIN=votre-login-du-site
+LOGI_SITE_PASSWORD=votre-mot-de-passe
+```
+
+### 4. Lancer
+
+Démarrer Docker Desktop, puis :
+
+```bash
+mistral dev
+```
+
+Ouvrir **http://localhost:3001** dans le navigateur. La base de données PostgreSQL démarre
+automatiquement dans Docker au premier lancement.
+
+### 5. Utiliser
+
+1. Déposez le PDF (bon à délivrer) — l'extraction affiche une ligne par dossier.
+2. Vérifiez et corrigez les colonnes (la **référence marchandise** du site n'est pas dans le PDF :
+   elle est préremplie avec le suffixe du dossier, à ajuster le cas échéant).
+3. Cliquez **Remplir le site** : chaque ligne est créée sur le site l'une après l'autre.
+4. Suivez le statut par ligne (saisi / échec + capture d'écran) — l'historique reste en bas de page.
+
+## Mettre à jour le code
+
+Le code est sur `github.com/Emmer1976/Degroupage`. Après toute modification : `bash tools/install.sh`,
+`bun run check`, puis `git commit` et `git push`.
+
+## Notes techniques
+
+- Le parseur du bon à délivrer est dans `apps/api/src/api/extract.py` (colonnes fixes, code
+  conditionnement déduit du libellé : CAISSE→CS, PALETTE→PL, COLIS→PK, CARTON→CT).
+- Les sélecteurs du site sont centralisés dans `apps/api/src/api/soget.py` (`SELECTORS`) : si le
+  site change de mise en page, c'est le seul endroit à ajuster.
+- Schéma de base : `packages/py/db/src/db/models/` + migration
+  `packages/py/db/src/db/migrations/versions/degroupage_0001.py`.
